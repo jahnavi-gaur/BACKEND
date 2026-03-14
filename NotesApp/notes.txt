@@ -1,0 +1,242 @@
+--------basic server setup------
+// const express = require('express')   //old way
+import express from 'express'
+
+// express() -> server create hogya h pr start nhi hoga esa
+
+const app = express() //ek server ka instance create hota h use app naam se store kr rhe h hum chahe to koi bhi namm rkh skte h pr app mainly use hota h
+
+app.get('/',(req,res)=>{
+    res.send('Hello World')
+})
+
+app.get('/about',(req,res)=>{
+    res.send('About Page')
+})
+
+app.listen(3000,()=>{
+    console.log('server start at port: ',3000)
+})
+
+
+
+---if your create a note app so what is require a note hoga jisme uss note ka title hoga aur description hoga pr backend pr ek hi note thodi store hoga to use array herre that store multiple note object---
+
+/* 
+note = {
+    title: "my first note",
+    description: "this is content of notes"
+} 
+
+const notes = [
+    {
+        title: "my first note",
+        description: "this is content of notes"
+    },
+    {
+        title: "my sec note",
+        description: "this is content of notes"
+    },
+    {
+        title: "my third note",
+        description: "this is content of notes"
+    }
+]
+*/
+
+
+app.use(express.json())  //express.json() is the middle middleware that read raw json data from frontend and make it readable bana dega 
+
+
+//app.js
+//server ko create krna
+import express from 'express'
+
+export const app = express()
+app.use(express.json()) 
+
+const notes = []
+/* title, description */
+
+app.post('/notes', (req,res)=>{
+    // console.log(req.body)
+    notes.push(req.body)
+    res.status(201).json({
+        message: "note created successfully"
+    })
+})
+
+app.get('/notes', (req,res)=>{
+    res.status(200).json({
+        message: 'notes fetched successfully',
+        notes: notes
+    })
+})
+
+app.delete('/notes/:index',(req,res)=>{
+    const index = req.params.index 
+    delete notes[index]
+    res.status(200).json({
+        message: 'note deletd successfully'
+    })
+})
+
+app.patch('/notes/:index',(req,res)=>{
+    const index = req.params.index 
+    const description = req.body.description 
+
+    notes[index].description = description
+
+    res.status(200).json({
+        message: "note updated successfully"
+    })
+})
+
+
+//app.js with database
+import express from 'express'
+import noteModel from './models/noteModel.js'
+
+export const app = express()
+app.use(express.json())
+
+/* note = {title,description} */
+
+/*
+
+POST /notes => create a note
+GET /notes => get all notes
+DELETE /notes/:id => delete a node
+PATCH /notes/:id => update a note
+
+ */
+
+app.post('/notes',async (req,res)=>{
+    const data = req.body  
+    await noteModel.create({
+        title: data.title,
+        description: data.description
+    })
+    res.status(201).json({
+        message: 'note created'
+    })
+})
+
+app.get('/notes',async (req,res)=>{
+    //find - [{},{}] or []
+    //findone - {} or null
+    const notes = await noteModel.find() //find return array by this we can also find particular items also otherwise []
+
+    // const notes = await noteModel.find({
+    //     title: "second test note"
+    // })
+
+    
+    //findOne used to find one thing that u ask for 
+    //for ex here i ask for note with title "first test note" and findOne return object otherwise null
+    // const notes = await noteModel.findOne({
+    //     title: "first test note"
+    // })
+
+    res.status(200).json({
+        message:"notes fetched successfully",
+        notes: notes 
+    })
+})
+
+app.delete('/notes/:id', async (req,res)=>{
+    const id = req.params.id 
+    await noteModel.deleteOne({
+        _id: id
+    })
+    res.status(200).json({
+        message: 'note deleted successfully'
+    })
+})
+
+app.patch('/notes/:id', async (req,res)=>{
+    let id = req.params.id 
+    const description = req.body.description
+
+    await noteModel.findOneAndUpdate({_id: id}, {description: description})
+})
+
+//db.js
+import mongoose from 'mongoose'
+
+async function connectDB(){
+    await mongoose.connect("mongodb+srv://jahnavi:tJtO3ptZknTnZx2k@backend-sheriyan.letq0od.mongodb.net/LearnBackend")
+
+    console.log('connected to db')
+}
+
+export default connectDB
+
+
+
+//noteModel.js
+import mongoose from "mongoose";
+
+//blueprint - data kesa dikhega
+const noteSchema = new mongoose.Schema({
+    title: String,
+    description: String,
+})
+
+//CRUD operation perform krne k liye database m model create krte h
+const noteModel = mongoose.model('note', noteSchema)
+
+export default noteModel
+
+
+//server.js
+import {app} from './src/app.js'
+import connectDB from './src/db/db.js'
+
+connectDB()
+
+const port = 3000
+
+app.listen(port, ()=>{
+    console.log(`server start at port ${port}`)
+})
+
+
+tJtO3ptZknTnZx2k
+
+
+//cloud storage provider - inn pr hum apni images/videos files store krte h kyuki inhe hum apne server pr ya database m store nhi kr skte to hum inhe cloud storage provider pr store krte h jiske badle wo hume ek url deta h uss url ko hum apne server/database store krte h 
+
+//'post' it is a collection name so when we have different type of schema we need different type of collection like this collection hold post data maybe next collection hold user so to differentiate post data, user data we assign a name to a collection
+const postModel = mongoose.model('post', postSchema)
+
+
+//Returns a Multer instance that provides several methods for generating middleware that process files uploaded in multipart/form-data format.
+The StorageEngine specified in storage will be used to store files. If storage is not set and dest is, files will be stored in dest on the local file system with random names. If neither are set, files will be stored in memory.
+const upload = multer({storage: multer.memoryStorage()})
+
+
+//buffer hamari actual file data h esi buffer ko hum imagekit pr upload krenge 
+
+
+
+
+
+
+
+//we cant use following query because if we have name of different user and email of another user in that case this query not identify that user exist we want that neither name either email match any user--
+const isUserAlredyExist = await userModel.findOne({
+        username: username,
+        email: email
+    })
+//for this we use different query that is: $or:[]
+const isUserAlredyExist = await userModel.findOne({
+        $or:[
+            {username},
+            {email}
+        ]
+    })
+
+
+we can hash plain text but we cant convert hash to plain text
+and for same input hash create is always same 
