@@ -240,3 +240,11 @@ const isUserAlredyExist = await userModel.findOne({
 
 we can hash plain text but we cant convert hash to plain text
 and for same input hash create is always same 
+
+
+
+//jest package
+javascript ki helpp se aap jo bhi create kr rhe ho use test krne k kaam m aata h jest package
+jo humne api create ki h wo shi tareke se kaam kr rhi h ya nhi ye check krne k liye jest kaam m aata h 
+
+jb jest se hum app test krte h tb hume ek aur package ki need rhti h - supertest
